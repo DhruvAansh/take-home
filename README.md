@@ -44,3 +44,8 @@ The app uses built-in Node modules, text nodes for data rendering, a restrictive
 ## One thing I would change
 
 Add upstream record identifiers and correction history so conflicting observations can be resolved reliably.
+
+## What I would do next
+
+- Tune the alert thresholds against real incident history. The current values are starting points.
+- Break search down by endpoint and recent deployments, if that data is available.
