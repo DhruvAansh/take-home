@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Service Operations | Morning dashboard</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-icon" aria-hidden="true">▥</span><span>Service Operations</span></div>
+    <span class="top-label">Operations workspace</span>
+  </header>
+  <main>
+    <div class="page-heading">
+      <div><p class="eyebrow">Operations overview</p><h1>Morning dashboard</h1>
+      <p class="subtitle">Service reliability and traffic at a glance.</p></div>
+      <form id="range-form" class="range-form">
+        <label>From <input id="from" type="date" required></label>
+        <label>To <input id="to" type="date" required></label>
+        <button type="submit">Apply</button>
+      </form>
+    </div>
+    <p id="status" role="status" aria-live="polite"></p>
+    <section class="brief" aria-labelledby="brief-title">
+      <div class="brief-heading"><div><p class="eyebrow">Fleet-wide signal</p><h2 id="brief-title">Morning attention brief</h2></div><span class="signal-dot" aria-hidden="true"></span></div>
+      <p id="window-label" class="window-label"></p>
+      <div id="cards" class="cards"></div>
+      <p id="evidence" class="evidence"></p>
+      <p id="unevaluated" class="coverage"></p>
+    </section>
+    <section class="services" aria-labelledby="services-title">
+      <div class="section-heading"><div><p class="eyebrow">Service detail</p><h2 id="services-title">Service breakdown</h2>
+      <p id="table-range" class="subtitle"></p></div>
+      <label class="filter">Service <select id="service"><option value="">All services</option></select></label></div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Service</th><th>Requests</th><th>Errors</th><th>Error rate</th><th>Median daily p95</th><th>Signal</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table></div>
+    </section>
+    <details class="quality"><summary>Data quality notes</summary><ul id="warnings"></ul></details>
+    <footer>Local operations dashboard · Alerts are investigation signals.</footer>
+  </main>
+</body>
+</html>

@@ -42,3 +42,8 @@ test('zero baselines use absolute thresholds without a ratio test', () => {
   rows.forEach((r, i) => { if (i >= 7) { r.errors = 4; r.p95_ms = 99; } });
   assert.equal(attentionBrief(rows, '2026-01-14').alerts.length, 0);
 });
+test('lists services that cannot be evaluated', () => {
+  const brief = attentionBrief([{ service: 'sparse', date: '2026-01-14', requests: 10, errors: 0, p95_ms: null }], '2026-01-14');
+  assert.deepEqual(brief.unevaluated, ['sparse']);
+  assert.deepEqual(brief.alerts, []);
+});

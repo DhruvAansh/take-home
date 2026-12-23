@@ -18,6 +18,7 @@ export function attentionBrief(rows, end) {
   const prior = rows.filter(r => r.date >= baselineStart && r.date <= baselineEnd);
   const services = [...new Set(rows.map(r => r.service))].sort();
   let eligible = 0;
+  const unevaluated = [];
   const alerts = [];
   for (const service of services) {
     const current = summarize(recent.filter(r => r.service === service));
@@ -27,6 +28,7 @@ export function attentionBrief(rows, end) {
     const latencyEligible = current.latencyDays >= 5 && baseline.latencyDays >= 5 &&
       current.medianDailyP95 !== null && baseline.medianDailyP95 !== null;
     if (rateEligible || latencyEligible) eligible++;
+    else unevaluated.push(service);
     const reasons = [];
     if (rateEligible && increase(current.errorRate, baseline.errorRate, 0.005)) reasons.push('error rate');
     if (latencyEligible && increase(current.medianDailyP95, baseline.medianDailyP95, 100)) reasons.push('latency');
@@ -37,5 +39,5 @@ export function attentionBrief(rows, end) {
   }
   alerts.sort((a, b) => Math.max(0, b.extraErrors ?? 0) - Math.max(0, a.extraErrors ?? 0) ||
     (b.latencyIncrease ?? 0) - (a.latencyIncrease ?? 0) || a.service.localeCompare(b.service));
-  return { windows: { recentStart, end, baselineStart, baselineEnd }, alerts, eligible, total: services.length };
+  return { windows: { recentStart, end, baselineStart, baselineEnd }, alerts, eligible, unevaluated, total: services.length };
 }
