@@ -4,7 +4,7 @@ A local morning dashboard for an operations lead reviewing 30 days of service us
 
 ## Run
 
-Requires Node.js 18 or newer. There are no dependencies to install.
+Requires Node.js 18.20.0 or newer. There are no dependencies to install.
 
 ```sh
 npm start
