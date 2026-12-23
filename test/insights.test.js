@@ -47,3 +47,11 @@ test('lists services that cannot be evaluated', () => {
   assert.deepEqual(brief.unevaluated, ['sparse']);
   assert.deepEqual(brief.alerts, []);
 });
+test('trends cover fourteen calendar days and preserve missing observations', () => {
+  const result = getUsage(data, new URLSearchParams('to=2026-10-19&service=web-gateway'));
+  const trend = result.trends['web-gateway'];
+  assert.equal(trend.length, 14);
+  assert.equal(trend[0].date, '2026-10-06');
+  assert.deepEqual(trend.at(-1), { date: '2026-10-19', errorRate: null, p95: null });
+  assert.equal(result.trends.search.at(-1).date, '2026-10-19');
+});

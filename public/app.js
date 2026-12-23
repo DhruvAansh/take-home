@@ -40,6 +40,42 @@ function renderBrief(brief) {
   }
   $('unevaluated').textContent = 'Unable to evaluate: ' + (brief.unevaluated.join(', ') || 'none') + '.';
 }
+const svgNS = 'http://www.w3.org/2000/svg';
+function sparkline(points, key, label, format) {
+  const wrapper = element('div', undefined, 'spark-row');
+  wrapper.append(element('span', label, 'spark-label'));
+  const svg = document.createElementNS(svgNS, 'svg');
+  svg.setAttribute('viewBox', '0 0 100 26');
+  svg.setAttribute('role', 'img');
+  const values = points.map(point => point[key]).filter(value => value !== null);
+  const first = points.find(point => point[key] !== null);
+  const last = [...points].reverse().find(point => point[key] !== null);
+  svg.setAttribute('aria-label', values.length
+    ? `${label}, first ${format(first[key])} on ${first.date}, last ${format(last[key])} on ${last.date}; gaps indicate missing data`
+    : label + ', no data');
+  if (values.length) {
+    const max = Math.max(...values, 0.000001);
+    let path = '';
+    let connected = false;
+    points.forEach((point, i) => {
+      if (point[key] === null) { connected = false; return; }
+      const x = 3 + i * 94 / (points.length - 1);
+      const y = 23 - point[key] / max * 20;
+      path += (connected ? ' L ' : ' M ') + x.toFixed(2) + ' ' + y.toFixed(2);
+      connected = true;
+      const dot = document.createElementNS(svgNS, 'circle');
+      dot.setAttribute('cx', x.toFixed(2));
+      dot.setAttribute('cy', y.toFixed(2));
+      dot.setAttribute('r', '1.8');
+      svg.append(dot);
+    });
+    const line = document.createElementNS(svgNS, 'path');
+    line.setAttribute('d', path);
+    svg.prepend(line);
+  }
+  wrapper.append(svg);
+  return wrapper;
+}
 function renderTable(data) {
   const flagged = new Set(data.brief.alerts.map(a => a.service));
   const unknown = new Set(data.brief.unevaluated);
@@ -49,6 +85,11 @@ function renderTable(data) {
     const tr = element('tr');
     for (const value of [row.service, number.format(row.requests), number.format(row.errors),
       percent(row.errorRate), ms(row.medianDailyP95)]) tr.append(element('td', value));
+    const trends = element('td');
+    const points = data.trends[row.service];
+    trends.append(sparkline(points, 'errorRate', 'Error rate', percent),
+      sparkline(points, 'p95', 'p95 ms', ms));
+    tr.append(trends);
     const signal = element('td');
     const kind = flagged.has(row.service) ? 'flag' : unknown.has(row.service) ? 'unknown' : '';
     signal.append(element('span', kind === 'flag' ? 'Flagged' : kind === 'unknown' ? 'Insufficient data' : 'No flag', 'badge ' + kind));
@@ -57,7 +98,7 @@ function renderTable(data) {
   }
   if (!data.table.length) {
     const td = element('td', 'No records for this selection.');
-    td.colSpan = 6;
+    td.colSpan = 7;
     const tr = element('tr');
     tr.append(td);
     body.append(tr);

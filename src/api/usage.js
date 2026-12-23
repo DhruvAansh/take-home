@@ -1,6 +1,7 @@
 import { isDate } from '../domain/normalize.js';
 import { serviceMetrics } from '../domain/metrics.js';
 import { attentionBrief } from '../domain/insights.js';
+import { serviceTrends } from '../domain/trends.js';
 
 export function getUsage(dataset, params) {
   const allowed = new Set(['service', 'from', 'to']);
@@ -19,6 +20,7 @@ export function getUsage(dataset, params) {
   return {
     range: { from, to }, available: { from: dataset.dates[0], to: dataset.dates.at(-1) },
     services: dataset.services, table: serviceMetrics(selected),
-    brief: attentionBrief(dataset.rows, to), warnings: dataset.warnings
+    brief: attentionBrief(dataset.rows, to),
+    trends: serviceTrends(dataset.rows, dataset.services, to), warnings: dataset.warnings
   };
 }
