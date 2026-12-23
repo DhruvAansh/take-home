@@ -22,7 +22,7 @@ Flag a service when either condition holds
 - Error rate is at least 1.5 times baseline and increases by at least 0.5 percentage points.
 - Median daily p95 is at least 1.5 times baseline and increases by at least 100 ms.
 
-Require at least five distinct days of usable data in each seven-day window for the metric being evaluated. Calculate error rate from summed errors divided by summed requests. Calculate extra errors as current errors minus expected errors at the baseline rate using current requests. Show both windows, coverage and evidence. Rank qualifying services by positive extra errors, then p95 increase, with a stable name tie-break. A zero baseline cannot establish a ratio and is treated as insufficient for that rule. Show a clear no-alert or insufficient-data state when appropriate.
+Require at least five distinct days of usable data in each seven-day window for the metric being evaluated. Calculate error rate from summed errors divided by summed requests. Calculate extra errors as current errors minus expected errors at the baseline rate using current requests. Show both windows, coverage and evidence. Rank qualifying services by positive extra errors, then p95 increase, with a stable name tie-break. For a zero baseline, apply the absolute threshold alone. Show a clear no-alert or insufficient-data state when appropriate.
 
 The p95 metric is the median of available daily p95 values, labelled explicitly as such. It is a latency trend indicator and does not represent a combined request-level p95.
 
@@ -86,4 +86,4 @@ GET /api/usage accepts optional service, from and to parameters. Return fleet-wi
 
 ## Scope and future improvement
 
-Search and cost aggregation are out of scope. A future upstream record identifier and correction history would make conflicting records resolvable with confidence. Public publication requires a repository destination and confirmation that the supplied dataset may be shared.
+Search and cost aggregation are out of scope. A future upstream record identifier and correction history would make conflicting records resolvable with confidence.
