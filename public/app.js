@@ -30,13 +30,20 @@ function renderBrief(brief) {
       card('Error rate · latest 7 days', percent(alert.current.errorRate), 'Baseline ' + percent(alert.baseline.errorRate)),
       card('Median daily p95 · latest 7 days', ms(alert.current.medianDailyP95), 'Baseline ' + ms(alert.baseline.medianDailyP95))
     );
-    const extra = alert.extraErrors === null ? 'Extra errors unavailable.' :
-      `${number.format(Math.round(alert.extraErrors))} extra errors versus baseline at current traffic.`;
-    $('evidence').textContent = `Investigate ${alert.service}. ${extra} Review recent errors and changes. Coverage ${alert.current.days}/7 recent and ${alert.baseline.days}/7 baseline days.`;
+    const extra = alert.extraErrors > 0 ?
+      `${number.format(Math.round(alert.extraErrors))} extra errors versus baseline at current traffic. ` : '';
+    $('evidence').textContent = `Investigate ${alert.service}. ${extra}Review recent errors and changes. Coverage ${alert.current.days}/7 recent and ${alert.baseline.days}/7 baseline days.`;
     if (brief.alerts.length > 1) $('evidence').textContent += ` ${brief.alerts.length - 1} other service(s) flagged.`;
   } else {
-    cards.append(card('Service needing attention', 'No service flagged'));
-    $('evidence').textContent = 'No evaluated service met the alert thresholds.';
+    if (brief.eligible === 0) {
+      cards.append(card('Service needing attention', 'Not enough data'));
+      $('evidence').textContent = 'Choose an end date with more history.';
+    } else {
+      cards.append(card('Service needing attention', 'No service flagged'));
+      $('evidence').textContent = brief.eligible < brief.total
+        ? `No alert among ${brief.eligible} of ${brief.total} evaluated services.`
+        : 'No evaluated service met the alert thresholds.';
+    }
   }
   $('unevaluated').textContent = 'Unable to evaluate: ' + (brief.unevaluated.join(', ') || 'none') + '.';
 }
@@ -81,7 +88,9 @@ function renderTable(data) {
   const unknown = new Set(data.brief.unevaluated);
   const body = $('rows');
   body.replaceChildren();
-  for (const row of data.table) {
+  const sorted = [...data.table].sort((a, b) =>
+    Number(flagged.has(b.service)) - Number(flagged.has(a.service)) || a.service.localeCompare(b.service));
+  for (const row of sorted) {
     const tr = element('tr');
     for (const value of [row.service, number.format(row.requests), number.format(row.errors),
       percent(row.errorRate), ms(row.medianDailyP95)]) tr.append(element('td', value));
@@ -103,7 +112,7 @@ function renderTable(data) {
     tr.append(td);
     body.append(tr);
   }
-  $('table-range').textContent = rangeLabel(data.range.from, data.range.to) + ' · Signals use the latest 7 days ending on the selected end date.';
+  $('table-range').textContent = rangeLabel(data.range.from, data.range.to) + ' · Table values cover the selected date range. Signals compare the latest 7 days with the preceding 7 days.';
 }
 let request;
 let initialized = false;

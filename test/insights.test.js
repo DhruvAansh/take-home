@@ -55,3 +55,13 @@ test('trends cover fourteen calendar days and preserve missing observations', ()
   assert.deepEqual(trend.at(-1), { date: '2026-10-19', errorRate: null, p95: null });
   assert.equal(result.trends.search.at(-1).date, '2026-10-19');
 });
+test('latency-only alerts retain improved error rates without positive extra errors', () => {
+  const rows = Array.from({ length: 14 }, (_, i) => ({
+    service: 'faster-errors', date: '2026-01-' + String(i + 1).padStart(2, '0'),
+    requests: 1000, errors: i < 7 ? 20 : 10, p95_ms: i < 7 ? 100 : 250
+  }));
+  const alert = attentionBrief(rows, '2026-01-14').alerts[0];
+  assert.deepEqual(alert.reasons, ['latency']);
+  assert.ok(alert.current.errorRate < alert.baseline.errorRate);
+  assert.equal(alert.extraErrors, -70);
+});
